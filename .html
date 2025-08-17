@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IA com Avatar</title>
+  <style>
+    body { text-align: center; font-family: sans-serif; }
+    #avatar { width: 200px; margin: 20px auto; }
+    .mouth { width: 60px; height: 30px; margin: 0 auto; background: black; border-radius: 0 0 30px 30px; }
+  </style>
+</head>
+<body>
+  <h2>Converse com a IA</h2>
+  <div id="avatar">
+    <div class="mouth" id="mouth"></div>
+  </div>
+  <button id="talkBtn">Segurar para falar</button>
+  <div id="log"></div>
+
+  <script>
+    const log = (m)=>document.getElementById("log").innerHTML += m+"<br>";
+
+    // --- Reconhecimento de fala ---
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const rec = new SR();
+    rec.lang = "en-US"; rec.interimResults = false;
+
+    // --- Avatar boca ---
+    const mouth = document.getElementById("mouth");
+    function openMouth(){ mouth.style.height = "60px"; }
+    function closeMouth(){ mouth.style.height = "30px"; }
+
+    // --- Falar com voz ---
+    function speak(text){
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+
+      // anima a boca junto com a fala
+      utter.onstart = ()=>{ openMouth(); };
+      utter.onend = ()=>{ closeMouth(); };
+      speechSynthesis.speak(utter);
+    }
+
+    // --- Chamar "IA" (simples, aqui só ecoa a fala) ---
+    async function askAI(userText){
+      // 👉 aqui depois você pode trocar por uma API real (OpenAI, HuggingFace, etc.)
+      return "You said: " + userText + ". Let's practice your English!";
+    }
+
+    // --- Botão para falar ---
+    const btn = document.getElementById("talkBtn");
+    btn.onmousedown = ()=>{ rec.start(); };
+    btn.onmouseup = ()=>{ rec.stop(); };
+
+    rec.onresult = async (e)=>{
+      const said = e.results[0][0].transcript;
+      log("<b>You:</b> " + said);
+      const reply = await askAI(said);
+      log("<b>AI:</b> " + reply);
+      speak(reply);
+    };
+  </script>
+</body>
+</html>
